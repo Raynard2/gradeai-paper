@@ -1,0 +1,262 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{fippa}
+\citation{mahinpei2026tas}
+\citation{instructlab}
+\citation{sudalairaj2024lab}
+\citation{burrows2015eras}
+\citation{demoura2021lean}
+\citation{zhao2024induction}
+\citation{zhao2025fewshot}
+\citation{mahinpei2026tas}
+\citation{gonzalez2026qedbench}
+\@writefile{toc}{\contentsline {section}{Abstract}{1}{section*.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\newlabel{sec:intro}{{1}{1}{Introduction}{section.1}{}}
+\newlabel{sec:intro@cref}{{[section][1][]1}{[1][1][]1}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Related Work}{1}{section.2}\protected@file@percent }
+\newlabel{sec:related}{{2}{1}{Related Work}{section.2}{}}
+\newlabel{sec:related@cref}{{[section][2][]2}{[1][1][]1}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Automated Grading of Proofs}{1}{subsection.2.1}\protected@file@percent }
+\citation{zheng2023judging}
+\citation{lightman2024verify}
+\citation{greshake2023injection}
+\citation{wang2023selfinstruct}
+\citation{sudalairaj2024lab}
+\citation{instructlab}
+\citation{kaushik2020learning}
+\citation{shumailov2024collapse}
+\citation{hu2022lora}
+\citation{wang2023selfconsistency}
+\citation{geifman2017selective,chow1970optimum}
+\citation{angelopoulos2021gentle}
+\citation{kwon2023vllm}
+\citation{liu_notes}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}LLMs as Graders and Judges}{2}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}InstructLab and Synthetic Data Generation}{2}{subsection.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Flagging Uncertain Grades}{2}{subsection.2.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}System Architecture and Methodology}{2}{section.3}\protected@file@percent }
+\newlabel{sec:method}{{3}{2}{System Architecture and Methodology}{section.3}{}}
+\newlabel{sec:method@cref}{{[section][3][]3}{[1][2][]2}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}The Full Pipeline}{2}{subsection.3.1}\protected@file@percent }
+\newlabel{sec:overview}{{3.1}{2}{The Full Pipeline}{subsection.3.1}{}}
+\newlabel{sec:overview@cref}{{[subsection][1][3]3.1}{[1][2][]2}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Taxonomy, Seeds and Rubrics}{2}{subsection.3.2}\protected@file@percent }
+\newlabel{sec:taxonomy}{{3.2}{2}{Taxonomy, Seeds and Rubrics}{subsection.3.2}{}}
+\newlabel{sec:taxonomy@cref}{{[subsection][2][3]3.2}{[1][2][]2}{}{}{}}
+\newlabel{sec:seeds}{{3.2}{2}{Taxonomy, Seeds and Rubrics}{subsection.3.2}{}}
+\newlabel{sec:seeds@cref}{{[subsection][2][3]3.2}{[1][2][]2}{}{}{}}
+\citation{jiang2023mistral}
+\citation{qwen330b}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces The \textsc  {GradeAI}{} pipeline. Green boxes are code, purple boxes are InstructLab with the teacher model, and the orange box is the human step. Student work enters only in the lower left part of the pipeline and is never used for training.}}{3}{figure.caption.3}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:pipeline}{{1}{3}{The \gradeai {} pipeline. Green boxes are code, purple boxes are InstructLab with the teacher model, and the orange box is the human step. Student work enters only in the lower left part of the pipeline and is never used for training}{figure.caption.3}{}}
+\newlabel{fig:pipeline@cref}{{[figure][1][]1}{[1][2][]3}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}The Default Pipeline and Our First Fix}{3}{subsection.3.3}\protected@file@percent }
+\newlabel{sec:default}{{3.3}{3}{The Default Pipeline and Our First Fix}{subsection.3.3}{}}
+\newlabel{sec:default@cref}{{[subsection][3][3]3.3}{[1][3][]3}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Grade-First Generation}{3}{subsection.3.4}\protected@file@percent }
+\newlabel{sec:gradefirst}{{3.4}{3}{Grade-First Generation}{subsection.3.4}{}}
+\newlabel{sec:gradefirst@cref}{{[subsection][4][3]3.4}{[1][3][]3}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{References (step 1).}{3}{section*.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Choosing the grades (step 2).}{3}{section*.8}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Problems with InstructLab's default pipeline for rubric grading, and our fixes.}}{4}{table.caption.4}\protected@file@percent }
+\newlabel{tab:default}{{1}{4}{Problems with InstructLab's default pipeline for rubric grading, and our fixes}{table.caption.4}{}}
+\newlabel{tab:default@cref}{{[table][1][]1}{[1][3][]4}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces How grades are spread in our 48 handwritten seeds, in the largest data set the teacher graded, and in the grade-first data. Bars show the level of every rubric criterion, and the right column the share of answers with full marks. The teacher gives far more full marks than the seeds, while the grade-first data stays close to them.}}{4}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:dist}{{2}{4}{How grades are spread in our 48 handwritten seeds, in the largest data set the teacher graded, and in the grade-first data. Bars show the level of every rubric criterion, and the right column the share of answers with full marks. The teacher gives far more full marks than the seeds, while the grade-first data stays close to them}{figure.caption.5}{}}
+\newlabel{fig:dist@cref}{{[figure][2][]2}{[1][3][]4}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Grade-first generation for one seed question (\nolinkurl  {tools/grade_first_blocks.py}). Green boxes are code and purple boxes are the teacher model. The teacher writes the text and can reject a rewrite, but every level in the label is a target chosen in step\nonbreakingspace 2 or a level computed by code.}}{4}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:gradefirst}{{3}{4}{Grade-first generation for one seed question (\file {tools/grade_first_blocks.py}). Green boxes are code and purple boxes are the teacher model. The teacher writes the text and can reject a rewrite, but every level in the label is a target chosen in step~2 or a level computed by code}{figure.caption.6}{}}
+\newlabel{fig:gradefirst@cref}{{[figure][3][]3}{[1][3][]4}{}{}{}}
+\citation{qwen38}
+\citation{hu2022lora}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Grade first, then write: one real pair from the training data (simple induction). Code sets C1 to \textsf  {minimal} before any text is written, and the teacher then rewrites only the base case. Unchanged lines are shortened here.}}{5}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:gfexample}{{4}{5}{Grade first, then write: one real pair from the training data (simple induction). Code sets C1 to \lvl {minimal} before any text is written, and the teacher then rewrites only the base case. Unchanged lines are shortened here}{figure.caption.9}{}}
+\newlabel{fig:gfexample@cref}{{[figure][4][]4}{[1][4][]5}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Building the answer (step 3).}{5}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Reasons and label (steps 4 and 5).}{5}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{DFAs and regular expressions.}{5}{section*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Runs.}{5}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Cleaning and Training Data}{5}{subsection.3.5}\protected@file@percent }
+\newlabel{sec:filtering}{{3.5}{5}{Cleaning and Training Data}{subsection.3.5}{}}
+\newlabel{sec:filtering@cref}{{[subsection][5][3]3.5}{[1][5][]5}{}{}{}}
+\citation{unsloth}
+\citation{trl}
+\citation{sudalairaj2024lab}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Top: target levels of every criterion in the 1,952 combined grade-first answers, by topic, chosen by code before the answer is written. Bottom: the mix of reference levels in the training data and the two test sets. Full credit is about half of every set. Group A has more \textsf  {none} criteria and Group B more \textsf  {partial} ones.}}{6}{figure.caption.14}\protected@file@percent }
+\newlabel{fig:trainlevels}{{5}{6}{Top: target levels of every criterion in the 1,952 combined grade-first answers, by topic, chosen by code before the answer is written. Bottom: the mix of reference levels in the training data and the two test sets. Full credit is about half of every set. Group A has more \lvl {none} criteria and Group B more \lvl {partial} ones}{figure.caption.14}{}}
+\newlabel{fig:trainlevels@cref}{{[figure][5][]5}{[1][5][]6}{}{}{}}
+\newlabel{fig:levelmix}{{5}{6}{Top: target levels of every criterion in the 1,952 combined grade-first answers, by topic, chosen by code before the answer is written. Bottom: the mix of reference levels in the training data and the two test sets. Full credit is about half of every set. Group A has more \lvl {none} criteria and Group B more \lvl {partial} ones}{figure.caption.14}{}}
+\newlabel{fig:levelmix@cref}{{[figure][5][]5}{[1][5][]6}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6}LoRA Fine-Tuning and Output Format}{6}{subsection.3.6}\protected@file@percent }
+\newlabel{sec:lora}{{3.6}{6}{LoRA Fine-Tuning and Output Format}{subsection.3.6}{}}
+\newlabel{sec:lora@cref}{{[subsection][6][3]3.6}{[1][5][]6}{}{}{}}
+\newlabel{sec:schema}{{3.6}{6}{LoRA Fine-Tuning and Output Format}{subsection.3.6}{}}
+\newlabel{sec:schema@cref}{{[subsection][6][3]3.6}{[1][5][]6}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{What we train.}{6}{section*.15}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Why not InstructLab's trainer.}{6}{section*.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Settings.}{6}{section*.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Two stages.}{6}{section*.18}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Output format.}{6}{section*.19}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces The \textsc  {GradeAI}{} review screen for a flagged grade. The five check runs disagree on the first criterion (full, partial, full, partial, partial), so the grade waits for a TA. Each criterion shows the model's level, its points and its reason, which the TA can change before approving. The screenshot was taken with the app's stand-in model (\nolinkurl  {app/gradeai/scripts/mock-model.py}), so the reasons are placeholders.}}{7}{figure.caption.20}\protected@file@percent }
+\newlabel{fig:review}{{6}{7}{The \gradeai {} review screen for a flagged grade. The five check runs disagree on the first criterion (full, partial, full, partial, partial), so the grade waits for a TA. Each criterion shows the model's level, its points and its reason, which the TA can change before approving. The screenshot was taken with the app's stand-in model (\file {app/gradeai/scripts/mock-model.py}), so the reasons are placeholders}{figure.caption.20}{}}
+\newlabel{fig:review@cref}{{[figure][6][]6}{[1][7][]7}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Human-in-the-Loop Triage and the TA Workflow}{7}{section.4}\protected@file@percent }
+\newlabel{sec:uq}{{4}{7}{Human-in-the-Loop Triage and the TA Workflow}{section.4}{}}
+\newlabel{sec:uq@cref}{{[section][4][]4}{[1][6][]7}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}The \textsc  {GradeAI}{} Prototype}{7}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Which Grades Go to a TA}{7}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Flagging Inconsistent Grades Across Runs}{7}{subsection.4.3}\protected@file@percent }
+\newlabel{sec:sc}{{4.3}{7}{Flagging Inconsistent Grades Across Runs}{subsection.4.3}{}}
+\newlabel{sec:sc@cref}{{[subsection][3][4]4.3}{[1][7][]7}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Experimental Setup and Benchmarking}{7}{section.5}\protected@file@percent }
+\newlabel{sec:setup}{{5}{7}{Experimental Setup and Benchmarking}{section.5}{}}
+\newlabel{sec:setup@cref}{{[section][5][]5}{[1][7][]7}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Research Questions}{7}{subsection.5.1}\protected@file@percent }
+\citation{cohen1968weighted}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Test Sets}{8}{subsection.5.2}\protected@file@percent }
+\newlabel{sec:testset}{{5.2}{8}{Test Sets}{subsection.5.2}{}}
+\newlabel{sec:testset@cref}{{[subsection][2][5]5.2}{[1][8][]8}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Group B (new questions).}{8}{section*.21}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Group A (training questions, new answers).}{8}{section*.22}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Baselines and Ablation Variants}{8}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Evaluation Protocol and Metrics}{8}{subsection.5.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Results and Discussion}{8}{section.6}\protected@file@percent }
+\newlabel{sec:results}{{6}{8}{Results and Discussion}{section.6}{}}
+\newlabel{sec:results@cref}{{[section][6][]6}{[1][8][]8}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Label Fidelity of Grade-First Data (RQ1)}{8}{subsection.6.1}\protected@file@percent }
+\newlabel{sec:res_data}{{6.1}{8}{Label Fidelity of Grade-First Data (RQ1)}{subsection.6.1}{}}
+\newlabel{sec:res_data@cref}{{[subsection][1][6]6.1}{[1][8][]8}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Generated labels against audited labels on the 40 Group A answers (129 criteria).}}{9}{table.caption.23}\protected@file@percent }
+\newlabel{tab:fidelity}{{2}{9}{Generated labels against audited labels on the 40 Group A answers (129 criteria)}{table.caption.23}{}}
+\newlabel{tab:fidelity@cref}{{[table][2][]2}{[1][8][]9}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Grading Accuracy per Criterion (RQ2)}{9}{subsection.6.2}\protected@file@percent }
+\newlabel{sec:res_rq2}{{6.2}{9}{Grading Accuracy per Criterion (RQ2)}{subsection.6.2}{}}
+\newlabel{sec:res_rq2@cref}{{[subsection][2][6]6.2}{[1][9][]9}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{A frontier model as a reference (RQ5).}{9}{section*.25}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Invariance and Robustness (RQ3)}{9}{subsection.6.3}\protected@file@percent }
+\newlabel{sec:res_rq3}{{6.3}{9}{Invariance and Robustness (RQ3)}{subsection.6.3}{}}
+\newlabel{sec:res_rq3@cref}{{[subsection][3][6]6.3}{[1][9][]9}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}Ablation (RQ4)}{9}{subsection.6.4}\protected@file@percent }
+\newlabel{sec:res_rq4}{{6.4}{9}{Ablation (RQ4)}{subsection.6.4}{}}
+\newlabel{sec:res_rq4@cref}{{[subsection][4][6]6.4}{[1][9][]9}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Knowledge vs.\ grading stage.}{9}{section*.28}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Strict exact criterion agreement (\%) with the reference labels, by test set, with QWK in parentheses.}}{10}{table.caption.24}\protected@file@percent }
+\newlabel{tab:rq2}{{3}{10}{Strict exact criterion agreement (\%) with the reference labels, by test set, with QWK in parentheses}{table.caption.24}{}}
+\newlabel{tab:rq2@cref}{{[table][3][]3}{[1][9][]10}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Relation tests on the Group B variants: pairs or groups that pass (strict).}}{10}{table.caption.26}\protected@file@percent }
+\newlabel{tab:rq3}{{4}{10}{Relation tests on the Group B variants: pairs or groups that pass (strict)}{table.caption.26}{}}
+\newlabel{tab:rq3@cref}{{[table][4][]4}{[1][9][]10}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Runs of the grading stage. Each starts from the stage\nonbreakingspace 1 adapter and uses the same LoRA settings; only the grading data differs.}}{10}{table.caption.27}\protected@file@percent }
+\newlabel{tab:runs}{{5}{10}{Runs of the grading stage. Each starts from the stage~1 adapter and uses the same LoRA settings; only the grading data differs}{table.caption.27}{}}
+\newlabel{tab:runs@cref}{{[table][5][]5}{[1][9][]10}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Training data.}{10}{section*.29}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Strict exact criterion agreement before and after each run of the grading stage in \cref  {tab:runs}. Each line runs from the base model to the same model after training. Grade-first runs (solid blue) beat the base model on both sets; runs trained on teacher grades (dashed red) fall below it on Group B and were not run on Group A. On Group A, runs\nonbreakingspace 4 and\nonbreakingspace 6 both score 91.5\% and their lines overlap.}}{10}{figure.caption.30}\protected@file@percent }
+\newlabel{fig:slope}{{7}{10}{Strict exact criterion agreement before and after each run of the grading stage in \cref {tab:runs}. Each line runs from the base model to the same model after training. Grade-first runs (solid blue) beat the base model on both sets; runs trained on teacher grades (dashed red) fall below it on Group B and were not run on Group A. On Group A, runs~4 and~6 both score 91.5\% and their lines overlap}{figure.caption.30}{}}
+\newlabel{fig:slope@cref}{{[figure][7][]7}{[1][10][]10}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Training-aligned prompt.}{10}{section*.32}\protected@file@percent }
+\citation{liu_notes}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Strict exact criterion agreement (\%) for each adapter configuration.}}{11}{table.caption.31}\protected@file@percent }
+\newlabel{tab:rq4}{{6}{11}{Strict exact criterion agreement (\%) for each adapter configuration}{table.caption.31}{}}
+\newlabel{tab:rq4@cref}{{[table][6][]6}{[1][10][]11}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces The flagging rule (\cref  {sec:sc}) at temperature 0.3 on Group B.}}{11}{table.caption.34}\protected@file@percent }
+\newlabel{tab:rq_triage}{{7}{11}{The flagging rule (\cref {sec:sc}) at temperature 0.3 on Group B}{table.caption.34}{}}
+\newlabel{tab:rq_triage@cref}{{[table][7][]7}{[1][11][]11}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}Triage Efficacy (RQ6)}{11}{subsection.6.5}\protected@file@percent }
+\newlabel{sec:res_triage}{{6.5}{11}{Triage Efficacy (RQ6)}{subsection.6.5}{}}
+\newlabel{sec:res_triage@cref}{{[subsection][5][6]6.5}{[1][11][]11}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.6}Qualitative Error Analysis}{11}{subsection.6.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Fluent but false steps are accepted.}{11}{section*.36}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces The flagging rule at each temperature on Group B.}}{11}{table.caption.35}\protected@file@percent }
+\newlabel{tab:rq_temps}{{8}{11}{The flagging rule at each temperature on Group B}{table.caption.35}{}}
+\newlabel{tab:rq_temps@cref}{{[table][8][]8}{[1][11][]11}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{New errors are harsher.}{11}{section*.37}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Course conventions.}{11}{section*.38}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Errors inherited from the generator.}{11}{section*.39}\protected@file@percent }
+\citation{parasuraman2010complacency}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Strict exact criterion agreement on Group A (training questions) and Group B (new questions). Sonnet is a reference point, not a controlled comparison.}}{12}{figure.caption.33}\protected@file@percent }
+\newlabel{fig:sonnet}{{8}{12}{Strict exact criterion agreement on Group A (training questions) and Group B (new questions). Sonnet is a reference point, not a controlled comparison}{figure.caption.33}{}}
+\newlabel{fig:sonnet@cref}{{[figure][8][]8}{[1][11][]12}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Ethical Analysis and Responsible AI Design}{12}{section.7}\protected@file@percent }
+\newlabel{sec:ethics}{{7}{12}{Ethical Analysis and Responsible AI Design}{section.7}{}}
+\newlabel{sec:ethics@cref}{{[section][7][]7}{[1][12][]12}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}Student Privacy, Data Sovereignty, and FIPPA}{12}{subsection.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Provenance and Licensing of the Training Data}{12}{subsection.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}Linguistic and Non-Native-Speaker Bias}{12}{subsection.7.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.4}Overreliance and TA Agency}{12}{subsection.7.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.5}Transparency, Explainability, and Contestability}{12}{subsection.7.5}\protected@file@percent }
+\bibcite{angelopoulos2021gentle}{{1}{2021}{{Angelopoulos and Bates}}{{}}}
+\bibcite{burrows2015eras}{{2}{2015}{{Burrows et~al.}}{{}}}
+\bibcite{chow1970optimum}{{3}{1970}{{Chow}}{{}}}
+\bibcite{cohen1968weighted}{{4}{1968}{{Cohen}}{{}}}
+\bibcite{demoura2021lean}{{5}{2021}{{de~Moura and Ullrich}}{{}}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.6}Statement on AI Use}{13}{subsection.7.6}\protected@file@percent }
+\newlabel{sec:ai_use}{{7.6}{13}{Statement on AI Use}{subsection.7.6}{}}
+\newlabel{sec:ai_use@cref}{{[subsection][6][7]7.6}{[1][13][]13}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8}Limitations and Threats to Validity}{13}{section.8}\protected@file@percent }
+\newlabel{sec:limits}{{8}{13}{Limitations and Threats to Validity}{section.8}{}}
+\newlabel{sec:limits@cref}{{[section][8][]8}{[1][13][]13}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9}Conclusion and Future Work}{13}{section.9}\protected@file@percent }
+\newlabel{sec:conclusion}{{9}{13}{Conclusion and Future Work}{section.9}{}}
+\newlabel{sec:conclusion@cref}{{[section][9][]9}{[1][13][]13}{}{}{}}
+\@writefile{toc}{\contentsline {section}{Acknowledgments}{13}{section*.41}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{References}{13}{section*.43}\protected@file@percent }
+\bibcite{fippa}{{6}{1990}{{FIPPA}}{{}}}
+\bibcite{geifman2017selective}{{7}{2017}{{Geifman and El-Yaniv}}{{}}}
+\bibcite{gonzalez2026qedbench}{{8}{2026}{{Gonzalez et~al.}}{{}}}
+\bibcite{greshake2023injection}{{9}{2023}{{Greshake et~al.}}{{}}}
+\bibcite{hu2022lora}{{10}{2022}{{Hu et~al.}}{{}}}
+\bibcite{instructlab}{{11}{2024}{{InstructLab}}{{}}}
+\bibcite{jiang2023mistral}{{12}{2023}{{Jiang et~al.}}{{}}}
+\bibcite{kaushik2020learning}{{13}{2020}{{Kaushik et~al.}}{{}}}
+\bibcite{kwon2023vllm}{{14}{2023}{{Kwon et~al.}}{{}}}
+\bibcite{lightman2024verify}{{15}{2024}{{Lightman et~al.}}{{}}}
+\bibcite{liu_notes}{{16}{2022}{{Liu}}{{}}}
+\bibcite{mahinpei2026tas}{{17}{2026}{{Mahinpei et~al.}}{{}}}
+\bibcite{parasuraman2010complacency}{{18}{2010}{{Parasuraman and Manzey}}{{}}}
+\bibcite{qwen330b}{{19}{2025}{{Qwen Team}}{{}}}
+\bibcite{qwen38}{{20}{2026}{{Qwen Team}}{{}}}
+\bibcite{shumailov2024collapse}{{21}{2024}{{Shumailov et~al.}}{{}}}
+\bibcite{sudalairaj2024lab}{{22}{2024}{{Sudalairaj et~al.}}{{}}}
+\bibcite{unsloth}{{23}{2024}{{Unsloth}}{{}}}
+\bibcite{trl}{{24}{2020}{{von Werra et~al.}}{{}}}
+\bibcite{wang2023selfconsistency}{{25}{2023a}{{Wang et~al.}}{{}}}
+\bibcite{wang2023selfinstruct}{{26}{2023b}{{Wang et~al.}}{{}}}
+\bibcite{zhao2024induction}{{27}{2024}{{Zhao et~al.}}{{}}}
+\bibcite{zhao2025fewshot}{{28}{2025}{{Zhao et~al.}}{{}}}
+\bibcite{zheng2023judging}{{29}{2023}{{Zheng et~al.}}{{}}}
+\@writefile{toc}{\contentsline {section}{\numberline {A}Evaluation Prompt Template (\texttt  {eval-prompt-v3})}{14}{appendix.A}\protected@file@percent }
+\newlabel{app:prompt}{{A}{14}{Evaluation Prompt Template (\texttt {eval-prompt-v3})}{appendix.A}{}}
+\newlabel{app:prompt@cref}{{[section][1][]A}{[1][14][]14}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {B}Sample Rubric}{15}{appendix.B}\protected@file@percent }
+\newlabel{app:rubric}{{B}{15}{Sample Rubric}{appendix.B}{}}
+\newlabel{app:rubric@cref}{{[section][2][]B}{[1][15][]15}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {C}A Grading Seed and Its Label}{15}{appendix.C}\protected@file@percent }
+\newlabel{app:seed}{{C}{15}{A Grading Seed and Its Label}{appendix.C}{}}
+\newlabel{app:seed@cref}{{[section][3][]C}{[1][15][]15}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {D}Grade-First Prompts}{15}{appendix.D}\protected@file@percent }
+\newlabel{app:prompts}{{D}{15}{Grade-First Prompts}{appendix.D}{}}
+\newlabel{app:prompts@cref}{{[section][4][]D}{[1][15][]15}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {E}Representative Model Outputs}{16}{appendix.E}\protected@file@percent }
+\newlabel{app:examples}{{E}{16}{Representative Model Outputs}{appendix.E}{}}
+\newlabel{app:examples@cref}{{[section][5][]E}{[1][16][]16}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{A correct answer (recurrences).}{16}{section*.44}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{One wrong transition in a DFA.}{16}{section*.45}\protected@file@percent }
+\newlabel{tocindent-1}{0pt}
+\newlabel{tocindent0}{0pt}
+\newlabel{tocindent1}{6.30899pt}
+\newlabel{tocindent2}{10.34999pt}
+\newlabel{tocindent3}{0pt}
+\newlabel{tocindent4}{0pt}
+\newlabel{tocindent5}{0pt}
+\@writefile{toc}{\contentsline {paragraph}{An embedded instruction (regular expressions).}{17}{section*.46}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {F}Fir Slurm Batch Scripts}{17}{appendix.F}\protected@file@percent }
+\newlabel{app:slurm}{{F}{17}{Fir Slurm Batch Scripts}{appendix.F}{}}
+\newlabel{app:slurm@cref}{{[section][6][]F}{[1][17][]17}{}{}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {1}{\ignorespaces \nolinkurl  {jobs/train_lora.sh}}}{17}{lstlisting.1}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {2}{\ignorespaces \nolinkurl  {jobs/generate_data.sh} (starting the teacher and running generation; lines 180--227)}}{17}{lstlisting.2}\protected@file@percent }
+\newlabel{TotPages}{{17}{17}{}{page.17}{}}
+\gdef \@abspage@last{17}
