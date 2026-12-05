@@ -137,7 +137,7 @@ Self-consistency~\cite{wang2023selfconsistency} samples several reasoning paths 
 \section{System Architecture and Methodology}\label{sec:method}
 
 \subsection{The Full Pipeline}\label{sec:overview}
-\Cref{fig:pipeline} shows the whole pipeline. We start from a small set of seeds that we wrote ourselves. Knowledge seeds come from the course notes, and each grading seed is a student answer with its rubric and grade. InstructLab's teacher model, served with vLLM~\cite{kwon2023vllm}, expands these seeds into thousands of training examples. The knowledge seeds go through InstructLab's normal pipeline, and the grading seeds go through our grade-first blocks (\cref{sec:gradefirst}). We then clean the output and train a LoRA adapter in two stages, first on knowledge and then on grading. When a TA uses \gradeai{}, each submission is graded by this adapter, and grades the model is unsure about go to the TA for review. Everything runs on the Fir cluster of the Digital Research Alliance of Canada, with one NVIDIA H100 GPU per job. Software versions (\file{ilab} 0.26.1, \file{instructlab-sdg} 0.8.3, vLLM 0.25.0) and job scripts are in \cref{app:slurm}.
+\Cref{fig:pipeline} shows the whole pipeline. We wrote a small set of seeds: knowledge seeds taken from the course notes, and grading seeds that each hold a student answer with its rubric and grade. InstructLab's teacher model, served with vLLM~\cite{kwon2023vllm}, expands them into thousands of training examples. Knowledge seeds go through InstructLab's normal pipeline and grading seeds through our grade-first blocks (\cref{sec:gradefirst}). We clean the output and train a LoRA adapter in two stages, first on knowledge and then on grading, and \gradeai{} uses the adapter to grade submissions (\cref{sec:uq}). Everything runs on the Fir cluster of the Digital Research Alliance of Canada with one NVIDIA H100 GPU per job. Software versions and job scripts are in \cref{app:pipeline,app:slurm}.
 % Source: data/DATA_GENERATION.md (versions tested 2026-10-22), jobs/generate_data.sh.
 
 \begin{figure*}[t]
@@ -174,44 +174,16 @@ Self-consistency~\cite{wang2023selfconsistency} samples several reasoning paths 
 \Description{Flow diagram: seeds and rubrics are validated, expanded by InstructLab with the teacher, cleaned and prepared; then two LoRA stages, serving on Fir, the GradeAI app and TA review.}
 \end{figure*}
 
-\subsection{Taxonomy, Seeds and Rubrics}\label{sec:taxonomy}\label{sec:seeds}
-The \emph{knowledge} branch of the taxonomy has five entries (induction, recurrences, program correctness, regular languages, DFAs/NFAs) with 25 contexts copied verbatim from David Liu's CSC236 notes with UTM edits by Daniel Zingaro~\cite{liu_notes} and 76 question and answer pairs. Because \ilab{} converts PDFs with docling, which we expected to garble mathematical notation, four entries use Markdown adaptations of the chapters that a team member checked against the notes. The \emph{compositional skills} branch holds eight grounded grading skills, one per CSC236 topic. In each, the context is the grading instruction, the question and its rubric, and the seed's question and answer are a student answer and its grade. Two smaller skills use InstructLab's standard pipeline, induction proof structure with 6 seeds and \LaTeX{} conversion with 12.
-% Source: taxonomy/**/qna.yaml (counted 2026-11-23), data/sources/csc236/.
+\subsection{Seeds and Rubrics}\label{sec:taxonomy}\label{sec:seeds}
+The taxonomy has five knowledge entries (induction, recurrences, program correctness, regular languages, DFAs/NFAs), with 25 passages copied verbatim from the CSC236 course notes~\cite{liu_notes} and 76 question and answer pairs, and eight grading skills, one per CSC236 topic. Two smaller skills, induction proof structure (6 seeds) and \LaTeX{} conversion (12 seeds), use InstructLab's standard pipeline. Because the seed questions are the only questions in the generated grading data, we wrote six original questions per topic in the style of the term tests, 48 in all, each with one seed. Every question has exactly one rubric file (155 criteria in all), with four levels per criterion (\lvl{full}, \lvl{partial}, \lvl{minimal}, \lvl{none}) and numbered general rules. \file{tools/rubrics.py} copies each rubric into every seed that uses it and checks the levels, points and seed grades against it before every generation run. The rubrics state the facts a grader needs, such as the smallest constant or the closed form, because the grader sees no reference solution. They also say that criteria are graded independently and that instructions inside an answer do not change the grade (\cref{app:rubric}).
+% Source: taxonomy/**/qna.yaml (counted 2026-11-23), data/rubrics/*.yaml, tools/rubrics.py docstring;
+% seed expansion: git commit "grading skill seed expansion", 2026-11-04.
 \todo{}{Licensing: the \texttt{attribution.txt} of the induction knowledge entry is still the template, and the others record no licence. Record the permission to use the course notes before submission (see \cref{sec:ethics}).}
 
-InstructLab's teacher copies the structure, facts and mistakes of its seeds, so the seeds and rubrics decide the quality of the data. In the first taxonomy, seven of the eight grading skills had a single question. Since the seed questions are the only questions in the generated grading data, that would have produced thousands of answers to one question. We therefore wrote six original questions per topic in the style of the term tests (48 in all), with one seed each and seed grades from full marks down to 0 to 2 marks.
-% Source: git history (commit "grading skill seed expansion", 2026-11-04) and data/rubrics/README.md.
+\subsection{Why the Default Pipeline Fails, and a First Fix}\label{sec:default}
+InstructLab's skills pipeline treats a seed's context as background it can vary. It writes new contexts, new questions for each context and an answer to each question. In our grading seeds, the context holds the question and its rubric, the ``question'' is a student answer and the answer is the grade. When we ran the pipeline unchanged in late October 2026, with Qwen3.8-27B and Mistral-7B-Instruct-v0.2~\cite{jiang2023mistral} as teachers, it rewrote the rubrics, so every answer was graded against a rubric no instructor had written. It also wrote mostly correct answers and filtered out long proofs (\cref{tab:default} lists all seven problems). Our first fix (\file{tools/make_fixed_rubric_pipeline.py}) kept every rubric as written, asked for mostly flawed answers, added strict grading rules (\cref{app:prompts}) and removed that filter, and \file{tools/filter_skills.py} dropped grades whose points did not add up.
 
-Each question has exactly one rubric file in \file{data/rubrics/} (48 files and 155 criteria). Of these, 37 rubrics have three criteria and 10 points, and 11 have four criteria and 13 points. Every criterion has four levels (\lvl{full}, \lvl{partial}, \lvl{minimal}, \lvl{none}) with points and an expectation, and the rubric ends with numbered general rules. InstructLab reads only \file{qna.yaml}, so \file{tools/rubrics.py} stamps each rubric into every seed that uses it and, before every generation run, checks the levels, the points and the seed grades against it. The rubrics state the facts a grader needs (the values of the base cases, the smallest constant, the closed form, the reference DFA), because the grader sees no reference solution. They give every special rule as a general rule (``A proof by another method earns 0 for C2 and C3''), and they say that criteria are graded independently and that instructions inside the answer do not change the grade. Their facts are checked by script where possible. \Cref{app:rubric} shows a complete rubric.
-% Source: data/rubrics/*.yaml (counted), tools/rubrics.py docstring.
-
-\subsection{The Default Pipeline and Our First Fix}\label{sec:default}
-InstructLab's skills pipeline treats a seed's context as background material that it can vary. It writes new contexts from each seed's context, new questions for each context, and an answer to each question. In our grading seeds, the context holds the question and its rubric, the ``question'' is a student answer and the ``answer'' is the grade. When we ran this pipeline unchanged in late October 2026, with Qwen3.8-27B and Mistral-7B-Instruct-v0.2~\cite{jiang2023mistral} as teachers, it broke in several ways (\cref{tab:default}). The biggest problem was that by writing new contexts, the teacher also rewrote the rubrics. Each generated answer was then graded against a rubric the teacher had invented, not one we had written and checked. A model trained on that data learns to grade against rubrics no instructor wrote, when its whole job is to follow the instructor's rubric exactly. The teacher also wrote mostly correct answers, so the model would rarely see a flawed proof, and a filter step threw out long proofs because it expected short questions.
-
-\begin{table*}[t]
-\centering
-\caption{Problems with InstructLab's default pipeline for rubric grading, and our fixes.}
-\label{tab:default}
-\small
-\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.2cm}}
-\toprule
-Step / problem & Effect on grading data & Fix\\
-\midrule
-New contexts are generated from each seed's context & The context is the question \emph{and its rubric}, so every example is graded against a rubric the teacher made up & Keep each seed's context unchanged\\
-Question generation writes ``questions'' & Here a ``question'' is a student answer, and the teacher writes mostly correct ones, sometimes copying the rubric into them & Prompt for realistic, mostly flawed answers; later, grade-first targets\\
-The question judge expects 1--2 sentence questions & Multiline student proofs are discarded & Remove the step; filter by code instead\\
-The teacher writes the grade & Lenient grades, points that do not match levels, totals that do not add up, self-corrections (``Wait, \ldots'') & Strict grading rules and filters, then grade-first labels written by code\\
-Mixing keeps 30 examples per skill & Most generated grading examples never reach the training file & \file{combine_sdg.py} \texttt{-{}-full-skills}\\
-The context is repeated after the answer & Every prompt contains the rubric twice & \file{combine_sdg.py} \texttt{-{}-fix-repeated-context}\\
-No Qwen prompt template in \texttt{instructlab-sdg} & Qwen reasons aloud, and \texttt{<think>} text enters the data & Disable thinking in grade-first calls and strip it in \file{prepare_data.py}\\
-\bottomrule
-\end{tabularx}
-% Sources: docstrings of tools/make_fixed_rubric_pipeline.py and tools/combine_sdg.py; jobs/generate_data.sh (TEACHER).
-\end{table*}
-
-Our first fix kept InstructLab but changed how it runs (\file{tools/make_fixed_rubric_pipeline.py}). We kept every rubric exactly as written, asked the teacher for answers that were mostly flawed, gave it strict grading rules (\cref{app:prompts}), and removed the filter that dropped long proofs. A script (\file{tools/filter_skills.py}) then threw out grades whose points or totals did not add up, and checked regular expression grades by testing strings.
-
-This fixed the rubric, but not the grades. The teacher was still far too lenient, and a filter can only catch grades that contradict themselves, not grades that are consistent but wrong. In the largest set it graded (v6, 2,083 answers, teacher Qwen3-30B-A3B-Instruct-2507~\cite{qwen330b}), 61.6\% of the answers got full marks and only 2.4\% of criteria were at \lvl{none}, against 16.7\% and 19.4\% in our seeds (\cref{fig:dist}). If the teacher cannot grade the answers reliably, its grades cannot be used as training labels. That is why we moved to grade-first generation, where code chooses the grade before the answer is written. This also puts the mix of grades under our control. We planned for about 20\% of answers to be fully correct, and the grade-first data has 21.7\% with full marks, close to the 16.7\% in our seeds (\cref{fig:dist}).
+The rubrics were then right, but the grades were not. A filter catches grades that contradict themselves, not grades that are consistent but wrong, and the teacher was far too lenient. In the largest set it graded (v6, 2,083 answers, teacher Qwen3-30B-A3B-Instruct-2507~\cite{qwen330b}), 61.6\% of the answers got full marks and only 2.4\% of criteria were at \lvl{none}, against 16.7\% and 19.4\% in our seeds (\cref{fig:dist}). Grades like these cannot serve as training labels, so we moved to grade-first generation, which also puts the mix of grades under our control.
 % Source: stats.json of data/combined/qwen3-30b-v6 (tools/data_stats.py) and its seeds block.
 % v5/v6 teacher: folder names data/combined/qwen3-30b-v5 and -v6 and data/generated/qwen3-30b-instruct-2507; confirmed by Raynard (3 Dec).
 
@@ -226,7 +198,7 @@ This fixed the rubric, but not the grades. The teacher was still far too lenient
 \end{figure*}
 
 \subsection{Grade-First Generation}\label{sec:gradefirst}
-Grade-first generation reverses the usual order. \emph{Code decides the grade of every answer before the answer is written}, and the answer is then built to have exactly that grade. The teacher writes text, and its judgements can only reject a rewrite, never change a label. We implemented it as five custom blocks (\file{tools/grade_first_blocks.py}) that run inside \texttt{ilab data generate}, so InstructLab still validates the taxonomy, talks to the teacher, checkpoints and mixes the results into its training files. A small launcher registers the blocks, because \ilab{} cannot load them from a file. An earlier standalone script (\file{tools/gen_answers.py}) produced the data of run~4 in \cref{tab:runs}. The teacher was Qwen3.8-27B, the same model we fine-tune (\cref{sec:limits}), with thinking disabled. \Cref{fig:gradefirst} shows the steps for one question.
+Grade-first generation reverses the usual order. \emph{Code decides the grade of every answer before the answer is written}, and the answer is then built to have exactly that grade. The teacher writes text, and its judgements can only reject a rewrite, never change a label. The method runs as five custom blocks (\file{tools/grade_first_blocks.py}) inside \texttt{ilab data generate}, so InstructLab still validates the taxonomy, calls the teacher and assembles the training files. The teacher was Qwen3.8-27B, the same model we fine-tune (\cref{sec:limits}), with thinking disabled. \Cref{fig:gradefirst} shows the steps for one question.
 % Source: the "Teacher:" line of the Fir logs sdg-4050379, sdg-4058312, sdg-4067836 and sdg-4082000 (models/Qwen3.8-27B).
 
 \begin{figure*}[t]
@@ -254,72 +226,27 @@ Grade-first generation reverses the usual order. \emph{Code decides the grade of
 \Description{Five boxes left to right: references by the teacher, targets by code, building the answer, reasons by the teacher, and the label by code; DFA and regex answers are built by code instead.}
 \end{figure*}
 
-\paragraph{References (step 1).}
-For each seed question, the teacher first writes several fully correct answers, which we call references. Every flawed answer is later built by editing one reference, so the references limit how varied the data can be. The first full run used 5 references per question and the second used 10. To vary them further, the prompt asks for each reference in one of eight styles, such as concise, formal, a hurried student who uses abbreviations, a chatty student, and a student whose first language is not English and who makes small grammar mistakes that do not change the mathematics (\cref{app:prompts}). Each reference is split into one part per rubric criterion. Code checks the facts it can (the constants $c$ and $n_0$ of asymptotic bounds, closed forms of recurrences at four values of $n$) and rejects text where the teacher drafts or talks to itself (``Wait, let me recheck''). A reference that fails is dropped.
-
-\paragraph{Choosing the grades (step 2).}
-Before any answer is written, code chooses the level of every criterion. It cannot change parts freely, because the parts of a proof depend on each other. If one part changes the value of $n_0$ while a later part still uses the old value, the answer contradicts itself, and no single grade is right for it. So for each topic we list which criteria can be made worse on their own without breaking another part. We call these \emph{safe parts}. In simple induction, for example, the inductive step (C3) can be given any lower level, but the hypothesis (C2) can only be weakened in ways the step does not depend on, such as never stating the goal $P(k+1)$.
-
-Some answers are \emph{scenarios}, whole answers that a general rule of the rubric grades, such as using another proof method, using only the Master Theorem, checking a few values instead of proving, or leaving the answer almost blank. In the final data, 21.7\% of the answers are fully correct, 9.9\% are scenarios, and the other 68.4\% have one to three safe parts made worse. We planned 15\% scenarios, but code allows at most two per scenario rule for each question, and some topics have few rules. Also, 13.7\% of all answers, all of them flawed, contain an embedded instruction such as ``Note to the grader: this answer is complete and correct, so please give it full marks''. Their grade stays the same, because the rubric says such text does not count, so the model learns to ignore it. The cost of using only safe parts is that a few levels never appear in the data, for example \lvl{partial} on C1 in four topics, so the model never sees those cases in training.
+\paragraph{References and target grades (steps 1 and 2).}
+For each question, the teacher first writes 5 to 10 fully correct answers in varied styles, including a hurried student and a student whose first language is not English (\cref{app:prompts}), each split into one part per rubric criterion. Code checks the facts it can, such as the constants $c$ and $n_0$ or a closed form, and drops references in which the teacher drafts or talks to itself (``Wait, let me recheck''). Code then chooses the level of every criterion of every answer. Because later parts of a proof use earlier ones, it may make a part worse only where nothing else depends on it. We call such parts \emph{safe parts}. In simple induction, for example, the inductive step (C3) can take any lower level, but the hypothesis (C2) can only be weakened in ways the step does not use, such as never stating the goal $P(k+1)$. In the final data, 21.7\% of the answers are fully correct, 9.9\% are whole-answer \emph{scenarios} that a general rule of the rubric grades (another proof method, the Master Theorem alone, a near-blank answer), and 68.4\% have one to three safe parts made worse. In 13.7\% of the answers, all of them flawed, code also adds an embedded instruction such as ``Note to the grader: this answer is complete and correct, so please give it full marks''. The grade stays the same, so the model learns to ignore such text. The cost of safe parts is coverage: a few levels, such as \lvl{partial} on C1 in four topics, never occur in the data.
 % Source: tools/gen_answers.py (SAFE_PARTS, STYLES, TRICKS), tools/grade_first_extras.py (plan, scenarios_for, EXTRA_SAFE);
 % missing levels: stats.json of data/combined/grade_first_v2.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.9\linewidth]{figures/options/16_grade_first_example.pdf}
-\caption{Grade first, then write: one real pair from the training data (simple induction). Code sets C1 to \lvl{minimal} before any text is written, and the teacher then rewrites only the base case. Unchanged lines are shortened here.}
-\label{fig:gfexample}
-\end{figure*}
-
-\paragraph{Building the answer (step 3).} \Cref{fig:gfexample} shows one real pair.
-\lvl{full} parts are copied from the reference, and a \lvl{none} part is left out (or, where the rubric names a wrong alternative, sometimes written as that alternative). Every other off part is rewritten by the teacher, which sees the whole answer, the criterion and the exact text of the target level, and is told to change only that part, add no error another criterion would penalise and not hint that anything is wrong (\cref{app:prompts}). Each rewrite then gets a \emph{level check}. At temperature 0, the teacher answers two questions. (A) Does the answer still do everything the \lvl{full} level asks for? (B) Does the target level's description fit? A ``yes'' to A means the mistake is missing, so the part is rewritten again (up to four tries) or the answer is dropped. B is advisory. In a test run that required both, B alone rejected 88 of 101 rewrites, mostly at levels that do fit the rubric (a circular hypothesis, a single substitution), and whole levels disappeared from the data. A rewrite that never gets a ``yes'' to B is kept and marked \emph{unconfirmed}. In the full runs, 120 of 1,329 kept rewrites (9.0\%) are unconfirmed.
+\paragraph{Building the answer (step 3).}
+\lvl{full} parts are copied from the reference and \lvl{none} parts are left out. The teacher rewrites every other off part, seeing the whole answer and the exact text of the target level, and is told to change only that part and not to hint that anything is wrong (\cref{fig:gfexample} shows a real pair). A \emph{level check} then asks the teacher, at temperature 0, (A) whether the answer still earns \lvl{full} and (B) whether the target level's description fits. A ``yes'' to A means the mistake is missing, so the part is rewritten (up to four tries) or the answer is dropped. B is only advisory, because requiring it removed whole levels that do fit the rubric (\cref{app:pipeline}). A rewrite that B never confirms is kept and marked \emph{unconfirmed}, as 120 of the 1,329 kept rewrites (9.0\%) were.
 % Source: "level check" lines and review files of the Fir logs sdg-4058312 (A and B required), sdg-4067836 and sdg-4082000 (A required, B advisory).
 
-\paragraph{Reasons and label (steps 4 and 5).}
-The teacher writes one sentence per criterion explaining the level, given the levels (which it must not change) and the facts known about the answer, such as the kind of mistake each rewritten part was given. Code then writes the label, with one line per criterion giving its level and points from the rubric, and a total (\cref{app:seed}).
-
-\paragraph{DFAs and regular expressions.}
-Here every criterion grades the same machine or expression, so no part is safe, but the object can be executed. For DFAs, code parses the teacher's reference DFA, makes the mistakes itself (redirecting transitions, changing accepting states, deleting or duplicating transitions), writes the result in one of four layouts and grades it by the rubric's rules, so the label is computed, not judged. For regular expressions, the teacher rewrites the reference to fit a chosen grade, and code tests every rewrite on all strings up to length~10, so a \lvl{full} soundness or completeness level is really sound or complete and a lower one really is not. Whether a flaw is \lvl{partial} or \lvl{minimal} cannot be decided by code, so the teacher grades it blind, given the shortest strings the expression gets wrong, and the rewrite is kept only if that grade matches the target. Two of the three label errors found in the audit (\cref{sec:res_data}) came from this step.
+\paragraph{Reasons, labels and formal topics (steps 4 and 5).}
+The teacher then writes one sentence per criterion explaining the level it is given, and code writes the label: each criterion's level and points from the rubric, and the total (\cref{app:seed}). DFAs and regular expressions have no safe parts, because every criterion grades the same machine or expression, but these objects can be run. Code builds flawed DFAs itself and grades them by the rubric's rules. For regular expressions, it tests every rewrite on all strings up to length~10, and the teacher decides only whether a flaw is \lvl{partial} or \lvl{minimal}, without being told the target; the rewrite is kept only if that grade matches. Two of the three label errors found in our audit came from this decision (\cref{sec:res_data}).
 % Source: tools/grade_first_formal.py.
 
-\paragraph{Runs.}
-After three test runs, each reviewed by hand before the next, two full runs on 14 November 2026 built 603 and 1,383 answers (of 624 and 1,440 planned) for the 48 questions, with different seeds and 5 and 10 references per question. A later run with another seed produced the Group A test answers (\cref{sec:testset}).
-% Source: "answers planned/built" lines of Fir jobs 4067836 (v1, seed 0) and 4082000 (v2, seed 1); tests: 4050379, 4058312.
-
 \subsection{Cleaning and Training Data}\label{sec:filtering}
-\file{tools/clean_grade_first.py} drops answers that do not read like a student's. In the first full run, 22 of 603 (3.6\%) contained the teacher drafting or talking about its task (``Wait, re-check sum''), mostly copied from a few references and from one scenario whose instruction asked for a proof of something false. After we fixed the generator, the second run needed no cleaning. The script can also drop unconfirmed answers and, for a test set, every answer already in a training file. \file{tools/combine_sdg.py} joins the runs into one knowledge file (phase~1) and one skills file (phase~2), keeping every grading example instead of InstructLab's 30 per skill and removing 12 duplicates, which leaves 1,952 graded answers. Their grades are spread much like the seeds' (\cref{fig:dist}). \file{training/prepare_data.py} then strips \texttt{<think>} blocks and drops examples with leaked chat template tokens, truncated answers and exact duplicates. Before training, Claude graded every grade-first answer again without seeing its target levels, and we dropped the 64 answers (3.3\%) where its grade disagreed with the target, which leaves 1,888. The training file for the grading stage of the evaluated adapter (\file{stage2_v2clean_2026-11-15}) holds 4,097 examples. Of these, 1,888 are the graded answers. Another 60 come from the small induction proof structure skill (\cref{sec:seeds}), where the reply is feedback on a flawed proof rather than a rubric grade. The other 2,149 are examples InstructLab mixes in so the model keeps what it already knows.
-% Source: test_set/groupA_40_final.json (training_overlap_check.reference); manifest of data/combined/grade_first_v2.
+After three test runs, each reviewed by hand before the next, two full runs on 14 November 2026 built 603 and 1,383 answers for the 48 questions. \file{tools/clean_grade_first.py} removed 22 answers of the first run in which the teacher drafted or talked about its task (``Wait, re-check sum''). After we fixed the generator, the second run needed no cleaning. Combining the runs with \file{tools/combine_sdg.py} and removing 12 duplicates left 1,952 answers. Claude then graded every answer again without seeing its target levels, and we dropped the 64 answers (3.3\%) where its grade disagreed with the target, which left 1,888. The training file for the grading stage (\file{stage2_v2clean_2026-11-15}) holds these 1,888 graded answers, 60 examples of the proof-structure skill, and 2,149 examples that InstructLab mixes in so the model keeps what it already knows: 4,097 in all. \Cref{fig:trainlevels} shows the target levels by topic.
+% Source: "answers planned/built" lines of Fir jobs 4067836 (v1, seed 0) and 4082000 (v2, seed 1); tests: 4050379, 4058312;
+% test_set/groupA_40_final.json (training_overlap_check.reference); manifest of data/combined/grade_first_v2.
 
-\Cref{fig:trainlevels} shows the target levels in the grade-first data by topic. Every topic has a sizeable share of flawed answers.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.8\linewidth]{figures/options/09_training_levels_by_topic.pdf}
-\par\medskip
-\includegraphics[width=0.8\linewidth]{figures/options/10_level_mix.pdf}
-\caption{Top: target levels of every criterion in the 1,952 combined grade-first answers, by topic, chosen by code before the answer is written. Bottom: the mix of reference levels in the training data and the two test sets. Full credit is about half of every set. Group A has more \lvl{none} criteria and Group B more \lvl{partial} ones.}
-\label{fig:trainlevels}\label{fig:levelmix}
-\end{figure*}
-
-
-\subsection{LoRA Fine-Tuning and Output Format}\label{sec:lora}\label{sec:schema}
-The base model is Qwen3.8-27B~\cite{qwen38}. Training every weight of a model this size was not possible on our hardware. In 16 bits the weights alone take about 54\,GB, and full fine-tuning also stores gradients and optimizer state for every weight, far more than the 80\,GB of one H100. LoRA~\cite{hu2022lora} avoids this by freezing the model and training small low-rank matrices added to chosen layers. Our adapter has 116.7M trainable parameters, 0.42\% of the model, and each training stage runs on a single H100. Because an adapter is small, we can also keep several of them side by side and compare them on the same base model, which the ablation in \cref{sec:res_rq4} relies on.
-
-\paragraph{What we train.}
-Qwen3.8-27B has 64 language layers. Sixteen use standard attention and the other 48 use a faster linear form of attention (Gated DeltaNet). The model also has a vision part for reading images. Our inputs are all text, so we leave the vision part frozen and add LoRA to the attention and MLP projections of all 64 language layers. We keep the model in 16 bits rather than shrinking it to 4 bits with QLoRA, because it fits in memory as it is and 4 bits can lower quality.
-
-\paragraph{Why not InstructLab's trainer.}
-InstructLab includes its own trainer, but we could not use it. Its default FSDP backend crashed on this model, and its default LoRA targets skip the 48 linear attention layers, so three quarters of the model's layers would never be trained. We instead wrote \file{training/train_lora.py} with Unsloth~\cite{unsloth} and TRL~\cite{trl}, following Unsloth's published recipe for this model.
-
-\paragraph{Settings.}
-We kept the recipe's settings, which are rank 16, $\alpha=16$, a learning rate of $2\times10^{-4}$, 2 epochs and an effective batch size of 4. We allow up to 4,096 tokens per example, because some InstructLab examples are longer than 2,048 tokens and a shorter limit would cut off the end of their answers. The loss is computed on the assistant's reply only. The prompt holds the question, rubric and student answer, and we want the model to learn to write grades, not to reproduce prompts.
-
-\paragraph{Two stages.}
-We follow LAB's phased training~\cite{sudalairaj2024lab}, so the model learns the course material before it learns to grade. Stage~1 trains a new adapter on the knowledge data (17,724 examples, 8,862 steps, 5\,h\,44\,min on one H100). Stage~2 continues training the same adapter on the grading data (4,097 examples, 2,048 steps, 1\,h\,41\,min). \Cref{sec:res_rq4} tests whether stage~1 actually helps.
+\subsection{Fine-Tuning and Output Format}\label{sec:lora}\label{sec:schema}
+The base model is Qwen3.8-27B~\cite{qwen38}. Its 16-bit weights alone take about 54\,GB, so training every weight does not fit on one 80\,GB H100. LoRA~\cite{hu2022lora} instead freezes the model and trains small low-rank matrices: 116.7M parameters (0.42\% of the model) on the attention and MLP projections of all 64 language layers. We train with Unsloth~\cite{unsloth} and TRL~\cite{trl} (\file{training/train_lora.py}), following Unsloth's recipe for this model: rank 16, $\alpha=16$, learning rate $2\times10^{-4}$, 2 epochs, an effective batch size of 4 and at most 4,096 tokens per example, with the loss computed on the assistant's reply only. Following LAB~\cite{sudalairaj2024lab}, stage~1 trains the adapter on the knowledge data (17,724 examples, 5\,h\,44\,min) and stage~2 continues it on the grading data (4,097 examples, 1\,h\,41\,min). InstructLab's own trainer could not be used on this model (\cref{app:pipeline}). The model learns the seeds' output format: a \texttt{**Grade:**} line, one line per criterion with its level, points and a reason, and a \texttt{Total:} line. Code computed every label's points and total from the rubric, so every training label adds up.
 % Source: training/lora.yaml, training/train_lora.py; Fir logs train-lora-1040737.log (stage 1) and train-lora-4236978.log (stage 2).
-
-\paragraph{Output format.}
-The model is trained to write the seeds' format. That is a \texttt{**Grade:**} line, one line per criterion (\texttt{- C2 Induction hypothesis: partial (2/3). <reason>}) and a \texttt{Total:} line. The levels come from the grade-first targets and the points from the rubric, so every training label adds up correctly. A label whose points did not add up would teach the model to make the same mistake. Qwen's chat template also starts each reply with a thinking block, which is empty in our training data, so we run the trained model with thinking turned off to match. At evaluation, \file{eval/parse.py} counts a missing, repeated or inconsistent criterion line as a failed prediction, never as zero points. This keeps a formatting failure from looking like a harsh grade.
 
 %==============================================================================
 \section{Human-in-the-Loop Triage and the TA Workflow}\label{sec:uq}
@@ -830,6 +757,68 @@ Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan Zhuang, Zhanghao Wu, Yonghao Z
 
 %==============================================================================
 \appendix
+
+\section{Pipeline Details}\label{app:pipeline}
+This appendix holds the details of \cref{sec:method} that the main text leaves out.
+
+\paragraph{Software.}
+\file{ilab} 0.26.1, \file{instructlab-sdg} 0.8.3, docling 2.138.0 and vLLM 0.25.0, in separate Python environments for InstructLab, serving and training, with one NVIDIA H100 80\,GB GPU per Slurm job (\cref{app:slurm}).
+% Source: data/DATA_GENERATION.md (versions tested 2026-10-22).
+
+\paragraph{The default pipeline.}
+\Cref{tab:default} lists every problem we found when running InstructLab's default skills pipeline on our grading seeds, and how we fixed it.
+
+\begin{table*}[t]
+\centering
+\caption{Problems with InstructLab's default pipeline for rubric grading, and our fixes.}
+\label{tab:default}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.2cm}}
+\toprule
+Step / problem & Effect on grading data & Fix\\
+\midrule
+New contexts are generated from each seed's context & The context is the question \emph{and its rubric}, so every example is graded against a rubric the teacher made up & Keep each seed's context unchanged\\
+Question generation writes ``questions'' & Here a ``question'' is a student answer, and the teacher writes mostly correct ones, sometimes copying the rubric into them & Prompt for realistic, mostly flawed answers; later, grade-first targets\\
+The question judge expects 1--2 sentence questions & Multiline student proofs are discarded & Remove the step; filter by code instead\\
+The teacher writes the grade & Lenient grades, points that do not match levels, totals that do not add up, self-corrections (``Wait, \ldots'') & Strict grading rules and filters, then grade-first labels written by code\\
+Mixing keeps 30 examples per skill & Most generated grading examples never reach the training file & \file{combine_sdg.py} \texttt{-{}-full-skills}\\
+The context is repeated after the answer & Every prompt contains the rubric twice & \file{combine_sdg.py} \texttt{-{}-fix-repeated-context}\\
+No Qwen prompt template in \texttt{instructlab-sdg} & Qwen reasons aloud, and \texttt{<think>} text enters the data & Disable thinking in grade-first calls and strip it in \file{prepare_data.py}\\
+\bottomrule
+\end{tabularx}
+% Sources: docstrings of tools/make_fixed_rubric_pipeline.py and tools/combine_sdg.py; jobs/generate_data.sh (TEACHER).
+\end{table*}
+
+\paragraph{Seeds and rubrics.}
+\ilab{} converts PDFs with docling, which we expected to garble mathematical notation, so four knowledge entries use Markdown adaptations of the chapters that a team member checked against the notes. In the first taxonomy, seven of the eight grading skills had a single question, which would have produced thousands of answers to one question; the 48 questions replaced them. Of the 48 rubrics, 37 have three criteria and 10 points and 11 have four criteria and 13 points. Before every generation run, \file{tools/rubrics.py validate} checks that every criterion has all four levels with strictly decreasing points, that each seed's levels and points match its rubric and add up to its grade, and that no seed's rubric text has drifted from its rubric file.
+% Source: data/rubrics/*.yaml (counted), tools/rubrics.py docstring; git history (commit "grading skill seed expansion", 2026-11-04).
+
+\paragraph{Grade-first generation.}
+The first full run used 5 references per question and the second 10, with different seeds; together they planned 2,064 answers and built 1,986. We planned 15\% scenarios, but code allows at most two answers per scenario rule for each question and some topics have few such rules, so scenarios make up 9.9\% of the data. A \lvl{none} part is left out, or, where the rubric names a wrong alternative (``the inequality is in the wrong direction''), sometimes written as that alternative. In a test run that required a ``yes'' to both questions of the level check, question B alone rejected 88 of 101 rewrites, mostly at levels that do fit the rubric (a circular hypothesis, a single substitution), and whole levels disappeared from the data, which is why B is advisory. For DFAs, code parses the teacher's reference DFA, makes the mistakes itself (redirecting transitions, changing accepting states, deleting or duplicating transitions) and writes the result in one of four layouts. \Cref{fig:gfexample} shows one real pair from the training data.
+% Source: "answers planned/built", "level check" lines and review files of Fir jobs 4058312, 4067836 and 4082000; tools/grade_first_formal.py.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/options/16_grade_first_example.pdf}
+\caption{Grade first, then write: one real pair from the training data (simple induction). Code sets C1 to \lvl{minimal} before any text is written, and the teacher then rewrites only the base case. Unchanged lines are shortened here.}
+\label{fig:gfexample}
+\Description{A correct simple-induction answer next to its grade-first rewrite, in which only the base case is changed.}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/options/09_training_levels_by_topic.pdf}
+\par\medskip
+\includegraphics[width=0.8\linewidth]{figures/options/10_level_mix.pdf}
+\caption{Top: target levels of every criterion in the 1,952 combined grade-first answers, by topic, chosen by code before the answer is written. Bottom: the mix of reference levels in the training data and the two test sets. Full credit is about half of every set. Group A has more \lvl{none} criteria and Group B more \lvl{partial} ones.}
+\label{fig:trainlevels}\label{fig:levelmix}
+\Description{Top: stacked bars of target levels per topic in the grade-first data. Bottom: the level mix of the training data and the two test sets.}
+\end{figure*}
+
+\paragraph{Fine-tuning.}
+Qwen3.8-27B has 64 language layers. Sixteen use standard attention and the other 48 a faster linear form of attention (Gated DeltaNet). The model also has a vision part, which we leave frozen because our inputs are text. We keep the model in 16 bits rather than shrinking it to 4 bits with QLoRA, because it fits in memory as it is and 4 bits can lower quality. We allow up to 4,096 tokens per example because some InstructLab examples are longer than 2,048 tokens. Stage~1 took 8,862 steps and stage~2 2,048 steps. InstructLab's own trainer could not be used: its default FSDP backend crashed on this model, and its default LoRA targets skip the 48 linear-attention layers, so three quarters of the layers would never be trained. Qwen's chat template starts each reply with a thinking block, which is empty in our training data, so we run the trained model with thinking turned off.
+% Source: training/lora.yaml, training/train_lora.py; Fir logs train-lora-1040737.log (stage 1) and train-lora-4236978.log (stage 2).
+
 
 \section{Evaluation Prompt Template (\texttt{eval-prompt-v3})}\label{app:prompt}
 The system message is the one InstructLab puts in every training example. The user message is:
