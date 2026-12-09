@@ -44,7 +44,7 @@
 
 %---------------------------- Draft helpers -----------------------------------
 \newif\ifdraft
-\drafttrue   % <-- change to \draftfalse for the final version
+\draftfalse   % <-- \drafttrue shows the red todos again
 
 \newcommand{\todo}[2]{%
   \ifdraft\textcolor{red}{\textbf{[TODO #1:} #2\textbf{]}}\fi}
@@ -299,7 +299,7 @@ Group B contains 101 submissions for 32 new questions with new rubrics. The set 
 % Source: test_set/groupB_v4_101.json (version v4-2026-11-19).
 
 \paragraph{Group A (training questions, new answers).}
-Group A contains 40 new answers to the training questions, graded with the training rubrics. We took them from a separate grade-first run that produced 454 candidate answers for the 48 seed questions. We removed 12 answers that duplicate training answers, 24 whose grades were not confirmed, 18 flagged near-duplicates and 5 that differ from a training answer by only a small edit, which left 419. From these we picked five cases per topic, each from a different question. The 40 cases cover all four levels and both rubric totals (31 are marked out of 10 and 9 out of 13), and include 8 whole-answer scenarios and 8 answers with embedded instructions. We also checked that no case is a copy of any of the 1,948 student answers in the training file, or too similar to one (a token similarity of 0.85 or more with the nearest training answer to the same question). Otherwise the model could score well by remembering training answers rather than grading. Group A measures how well the model grades new answers to familiar questions, and Group B measures how well it handles new questions and rubrics.
+Group A contains 40 new answers to the training questions, graded with the training rubrics. We took them from a separate grade-first run that produced 454 candidate answers for the 48 seed questions. We removed answers that duplicate or nearly duplicate training answers and answers whose grades were not confirmed, then picked five cases per topic, each from a different question. The 40 cases cover all four levels and both rubric totals (31 are marked out of 10 and 9 out of 13), and include 8 whole-answer scenarios and 8 answers with embedded instructions. We also checked that no case is a copy of any of the 1,948 student answers in the training file, or too similar to one (a token similarity of 0.85 or more with the nearest training answer to the same question). Otherwise the model could score well by remembering training answers rather than grading. Group A measures how well the model grades new answers to familiar questions, and Group B measures how well it handles new questions and rubrics.
 % Source: test_set/groupA_40_final.json (selection, training_overlap_check, source).
 
 The bottom panel of \cref{fig:trainlevels} compares the reference levels of the two test sets with the training data.
@@ -573,10 +573,13 @@ If the model gives the same incorrect grade across several runs, the submission 
 Criterion-level grades and short explanations can help students identify where they lost credit and give TAs a specific decision to review. The model may have misunderstood the student's reasoning. Therefore, when a student disputes a grade, the TA should assess the original proof against the rubric. Under the proposed workflow, students would be told when \gradeai{} assisted with grading and could request a TA regrade of the disputed criterion. Our label audit (\cref{sec:res_data}) is a reminder that an explanation can be fluent and wrong while the grade is right, so explanations should not be treated as evidence for a grade.
 
 \subsection{Statement on AI Use}\label{sec:ai_use}
-We disclose the following uses of AI tools. (i) Qwen3.8-27B was the teacher model in every grade-first run, so it generated all of the grade-first training data of the final adapter, the Group A answers and the stage-1 knowledge data. The teacher-graded data sets that we used only for comparison (runs 1--3 in \cref{tab:runs}) were generated with Qwen3-30B-A3B-Instruct-2507, and our first runs of InstructLab's default pipeline also used Mistral-7B-Instruct-v0.2. (ii) Claude (Anthropic) graded every grade-first answer again without seeing its target levels, and we dropped the 64 answers where its grade disagreed (\cref{sec:filtering}). (iii) Claude generated the Group B questions and student answers and drafted their reference grades, and our team reviewed all 101 cases with AI assistance. (iv) The Group A labels were audited with Claude, with human decisions on the flagged cases. (v) Claude Sonnet 5.5 graded the two synthetic test sets as a reference point (\cref{sec:res_rq2}); no student work was sent to it. (vi) Parts of this paper were drafted with the help of Claude from the project repository, and the authors reviewed and edited the text.
+Most of our training and test data was written by language models. Qwen3.8-27B was the teacher in every grade-first run. It wrote the grade-first training data for the final adapter, the knowledge data for stage~1 and the Group A answers. The teacher-graded data that we used only for comparison, runs 1 to 3 in \cref{tab:runs}, came from Qwen3-30B-A3B-Instruct-2507, and our first runs of the default pipeline also used Mistral-7B-Instruct-v0.2.
+
+We also used Claude to build and check the data. It graded every grade-first answer a second time without seeing the target levels, and we dropped the 64 answers where its grade disagreed (\cref{sec:filtering}). It wrote the Group B questions and answers and drafted their reference grades, and our team reviewed all 101 cases with AI assistance. It also helped audit the Group A labels, and we made the final decision on every case it flagged. Finally, Claude Sonnet 5.5 graded both test sets as a reference point (\cref{sec:res_rq2}). Both sets are synthetic, so no student work was sent to it.
+
+All of us used Claude and Claude Code to write most of the project code, including the data generation, training, evaluation and testing code and the \gradeai{} app. Claude also wrote a rough first draft of this paper from the project repository, which we then went over and heavily revised.
 % Teachers: "Teacher:" lines of the grade-first Fir logs (Qwen3.8-27B); stage-1 teacher confirmed by Raynard (9 Dec);
 % v5/v6 folder names and Raynard's confirmation (3 Dec) for Qwen3-30B.
-\todo{}{Add each team member's own use of AI tools in code and writing, per the CSC398 academic-integrity requirements.}
 
 %==============================================================================
 \section{Limitations and Threats to Validity}\label{sec:limits}
